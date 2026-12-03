@@ -1,1 +1,325 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STEAL A SHERU BHAI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101827;color:white;font-family:Arial,sans-serif}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:10px;z-index:5;display:flex;gap:8px;flex-wrap:wrap}
+.panel{background:#101827dd;border:1px solid #ffffff44;border-radius:12px;padding:10px;font-weight:bold}
+#help{position:fixed;top:10px;right:10px;z-index:5;background:#101827dd;padding:10px;border-radius:12px;font-size:12px;max-width:180px}
+#actions{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:6}
+button{border:0;border-radius:12px;padding:13px 15px;background:#ffc928;color:#191919;font-weight:bold;font-size:14px}
+button:active{transform:scale(.94)}
+#message{position:fixed;top:23%;left:50%;transform:translateX(-50%);z-index:8;background:#101827ed;padding:14px 20px;border-radius:14px;text-align:center;display:none;max-width:90%;font-weight:bold}
+#warning{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);z-index:7;font-size:clamp(24px,6vw,48px);font-weight:900;text-align:center;color:#ffeb64;text-shadow:0 3px 10px #000;display:none}
+#joystick{position:fixed;bottom:95px;left:22px;z-index:6;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:4px}
+#joystick button{padding:0;background:#182c48dd;color:white;border:1px solid #ffffff55;font-size:20px}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+@media(min-width:800px){#joystick{display:none}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="panel">🪙 Coins: <span id="coins">100</span></div>
+ <div class="panel">🏠 Level: <span id="level">1</span></div>
+ <div class="panel">🐯 Collection: <span id="collection">0</span></div>
+</div>
+<div id="help">WASD / Arrow keys: Move<br>Walk near the conveyor to buy<br>Walk near a rival to steal<br>Return to your base to deposit</div>
+<div id="message"></div>
+<div id="warning">🌊 TSUNAMI INCOMING!<br><small>RUN TO THE HIGH GROUND!</small></div>
+<div id="joystick">
+ <button id="up">▲</button>
+ <button id="left">◀</button>
+ <button id="down">▼</button>
+ <button id="right">▶</button>
+</div>
+<div id="actions">
+ <button id="buy">🛒 BUY</button>
+ <button id="steal">🥷 STEAL</button>
+ <button id="upgrade">⬆️ UPGRADE</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x83c9ed);
+scene.fog = new THREE.Fog(0x83c9ed,35,100);
+
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+camera.position.set(0,10,15);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x47634a,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-10,20,10);
+sun.castShadow=true;
+scene.add(sun);
+
+const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.8});
+const grass=mat(0x53a84c);
+const road=mat(0x555c68);
+const gold=mat(0xffc928);
+const blue=mat(0x2788ee);
+const red=mat(0xe64a45);
+
+function block(x,y,z,sx,sy,sz,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
+ return m;
+}
+
+block(0,-.4,0,100,.8,100,grass);
+block(0,.02,0,5,.12,90,road);
+block(0,.04,-13,34,.12,4,road);
+block(0,.04,13,34,.12,4,road);
+
+// High ground safe island
+block(0,.3,30,20,.7,13,mat(0x9b8b64));
+block(0,.7,30,15,.2,9,mat(0x75bd61));
+
+// Player
+const player=new THREE.Group();
+const body= new THREE.Mesh(new THREE.CapsuleGeometry(.48,.8,4,8),blue);
+body.position.y=1;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xffc18a));
+head.position.y=1.85;player.add(head);
+const eyeMat=mat(0x171717);
+for(const x of [-.13,.13]){
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.045),eyeMat);
+ eye.position.set(x,1.9,.32);player.add(eye);
+}
+player.position.set(0,0,8);
+scene.add(player);
+
+// Player base
+block(-13,.45,8,9,1,9,blue);
+block(-13,1.1,3.5,9,1,1,mat(0x1554a0));
+block(-17.5,1.1,8,1,1,9,mat(0x1554a0));
+block(-8.5,1.1,8,1,1,9,mat(0x1554a0));
+block(-13,1.1,12.5,9,1,1,mat(0x1554a0));
+
+// Rival bases
+const rivals=[];
+for(let i=0;i<3;i++){
+ const x=13, z=-12+i*12;
+ block(x,.45,z,9,1,9,red);
+ const rival=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.8,4,8),mat(0xffa04a));
+ b.position.y=1;rival.add(b);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.35),mat(0xffd1a0));
+ h.position.y=1.8;rival.add(h);
+ rival.position.set(x,0,z+5);
+ scene.add(rival);
+ rivals.push({group:rival,hasCharacter:true,home:new THREE.Vector3(x,0,z)});
+}
+
+// Conveyor
+block(0,.45,-13,30,.8,3,mat(0x343d4d));
+const belt=block(0,.88,-13,28,.08,2,mat(0x9b9b9b));
+const characters=[];
+const characterNames=["Sheru Bhai","Golden Sheru","Blue Dragon","Purple Monster"];
+const characterColors=[0xffa52e,0xffd52e,0x258fff,0x9d50db];
+let currentCharacter=0;
+
+function makeCharacter(x,z,color,name){
+ const g=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(color));
+ torso.position.y=.65;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),mat(color));
+ head.position.y=1.25;g.add(head);
+ const horn1=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,8),gold);
+ horn1.position.set(-.2,1.58,0);g.add(horn1);
+ const horn2=horn1.clone();horn2.position.x=.2;g.add(horn2);
+ g.position.set(x,0,z);scene.add(g);
+ return g;
+}
+for(let i=0;i<5;i++){
+ const idx=i%4;
+ characters.push({
+  mesh:makeCharacter(-12+i*6,-13,characterColors[idx],characterNames[idx]),
+  name:characterNames[idx],price:50+idx*35,color:characterColors[idx]
+ });
+}
+
+// Trees
+for(let i=0;i<24;i++){
+ const x=(Math.random()-.5)*85;
+ const z=(Math.random()-.5)*85;
+ if(Math.abs(x)<19 && Math.abs(z)<19)continue;
+ block(x,.8,z,.5,1.6,.5,mat(0x704a29));
+ const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.6,3,8),mat(0x197b37));
+ leaves.position.set(x,2.8,z);scene.add(leaves);
+}
+
+// Stats
+let coins=100,level=1,collection=0,carried=null;
+const coinText=document.getElementById("coins");
+const levelText=document.getElementById("level");
+const collectionText=document.getElementById("collection");
+function updateUI(){
+ coinText.textContent=coins;
+ levelText.textContent=level;
+ collectionText.textContent=collection+(carried?" +1":"");
+}
+function say(t){
+ const m=document.getElementById("message");
+ m.textContent=t;m.style.display="block";
+ clearTimeout(say.timer);
+ say.timer=setTimeout(()=>m.style.display="none",2200);
+}
+function distance(a,b){return a.position.distanceTo(b.position);}
+
+function buyCharacter(){
+ if(carried){say("Deposit your carried character first!");return;}
+ const near=characters.find(c=>distance(player,c.mesh)<4);
+ if(!near){say("Come closer to the conveyor!");return;}
+ if(coins<near.price){say("Not enough coins!");return;}
+ coins-=near.price;carried=near;
+ near.mesh.visible=false;
+ updateUI();say("You bought "+near.name+"! Return to your base.");
+}
+function deposit(){
+ if(!carried)return false;
+ collection++;coins+=30;
+ say(carried.name+" added to your collection! +30 coins");
+ carried=null;updateUI();return true;
+}
+function steal(){
+ if(carried){say("You are already carrying a character!");return;}
+ const r=rivals.find(v=>v.hasCharacter && distance(player,v.group)<4);
+ if(!r){say("Get close to a rival base!");return;}
+ r.hasCharacter=false;carried={name:"Rival Character"};
+ say("You stole a character! Run back to your base!");
+}
+function upgrade(){
+ const cost=level*150;
+ if(coins<cost){say("Upgrade costs "+cost+" coins!");return;}
+ coins-=cost;level++;
+ updateUI();say("Base upgraded to level "+level+"!");
+}
+document.getElementById("buy").onclick=buyCharacter;
+document.getElementById("steal").onclick=steal;
+document.getElementById("upgrade").onclick=upgrade;
+
+// Keyboard and touch movement
+const keys={};
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function hold(id,key){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;});
+ for(const ev of ["pointerup","pointerleave","pointercancel"])
+ b.addEventListener(ev,()=>keys[key]=false);
+}
+hold("up","w");hold("down","s");hold("left","a");hold("right","d");
+
+// Tsunami event
+let tsunamiTimer=45,tsunamiActive=false,tsunamiZ=-50;
+const wave= new THREE.Mesh(new THREE.BoxGeometry(100,12,3),mat(0x168bd5));
+wave.position.set(0,6,-50);scene.add(wave);
+wave.visible=false;
+const warning=document.getElementById("warning");
+function startTsunami(){
+ tsunamiActive=true;tsunamiZ=-50;
+ wave.position.z=tsunamiZ;wave.visible=true;
+ warning.style.display="block";
+ warning.innerHTML="🌊 TSUNAMI INCOMING!<br><small>RUN TO THE HIGH GROUND!</small>";
+ setTimeout(()=>warning.style.display="none",2500);
+}
+function endTsunami(){
+ tsunamiActive=false;wave.visible=false;
+ const safe=player.position.z>23 && Math.abs(player.position.x)<11;
+ if(safe){coins+=100;say("You survived the tsunami! +100 coins!");}
+ else {coins=Math.max(0,coins-40);say("Tsunami caught you! You lost 40 coins.");}
+ updateUI();
+ tsunamiTimer=55;
+ player.position.set(0,0,8);
+}
+
+// Game loop
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const speed=9;
+ let dx=0,dz=0;
+ if(keys.w||keys.arrowup)dz-=1;
+ if(keys.s||keys.arrowdown)dz+=1;
+ if(keys.a||keys.arrowleft)dx-=1;
+ if(keys.d||keys.arrowright)dx+=1;
+ const len=Math.hypot(dx,dz);
+ if(len){player.position.x+=dx/len*speed*dt;player.position.z+=dz/len*speed*dt;}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-43,42);
+
+ // Camera follows player
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x,dt*4);
+ camera.position.z=THREE.MathUtils.lerp(camera.position.z,player.position.z+12,dt*4);
+ camera.lookAt(player.position.x,0,player.position.z);
+
+ // Conveyor movement
+ for(const c of characters){
+  if(c.mesh.visible){
+   c.mesh.position.x+=dt*1.3;
+   if(c.mesh.position.x>14)c.mesh.position.x=-14;
+   c.mesh.rotation.y+=dt;
+  }
+ }
+ // Carry character above player
+ if(carried && carried.mesh){
+  carried.mesh.position.copy(player.position);
+  carried.mesh.position.y=2.7;
+ }
+ // Deposit at home
+ if(carried && Math.hypot(player.position.x+13,player.position.z-8)<5)deposit();
+
+ // Rival movement
+ for(const r of rivals){
+  if(!r.hasCharacter)continue;
+  r.group.position.x=r.home.x+Math.sin(clock.elapsedTime*.7+r.home.z)*1.2;
+  r.group.position.z=r.home.z+5+Math.cos(clock.elapsedTime*.7+r.home.z)*1.2;
+ }
+ // Tsunami countdown
+ tsunamiTimer-=dt;
+ if(tsunamiTimer<8 && !tsunamiActive){
+  warning.style.display="block";
+  warning.innerHTML="⚠️ TSUNAMI IN "+Math.ceil(tsunamiTimer)+" SECONDS!";
+ }
+ if(tsunamiTimer<=0 && !tsunamiActive)startTsunami();
+ if(tsunamiActive){
+  tsunamiZ+=dt*13;
+  wave.position.z=tsunamiZ;
+  if(tsunamiZ>48)endTsunami();
+  if(Math.abs(player.position.z-tsunamiZ)<3 && player.position.z<25){
+   endTsunami();
+  }
+ }
+ renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+updateUI();
+say("Welcome to STEAL A SHERU BHAI!");
+</script>
+</body>
+</html>
