@@ -3,400 +3,319 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>STEAL A SHERU BHAI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>STEAL A SHERU BHAI 2.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
-#game{width:100vw;height:100dvh;display:block;touch-action:none}
-.panel{position:fixed;z-index:5;background:#101820dc;border:1px solid #ffffff35;border-radius:12px;padding:10px}
-#hud{top:9px;left:9px;min-width:155px}
+canvas{width:100vw;height:100dvh;display:block;touch-action:none}
+.panel{position:fixed;z-index:5;background:#101820e8;border:1px solid #ffffff44;border-radius:12px;padding:10px}
+#hud{top:8px;left:8px;min-width:155px;font-size:13px}
 #hud b{color:#ffd447}
-#stats{font-size:13px;line-height:1.7}
-#menu{top:9px;right:9px;display:flex;flex-direction:column;gap:5px;max-width:125px}
-button{border:0;border-radius:9px;padding:9px;background:#1688d8;color:white;font-weight:bold;cursor:pointer}
-button:active{transform:scale(.96)}
+#stats{line-height:1.8}
+#menu{top:8px;right:8px;display:flex;flex-direction:column;gap:5px;width:115px}
+button{border:0;border-radius:9px;padding:9px;background:#1688d8;color:white;font-weight:bold}
 #menu button{font-size:11px}
-#notice{position:fixed;z-index:7;top:110px;left:50%;transform:translateX(-50%);background:#111d;padding:10px 16px;border-radius:12px;text-align:center;pointer-events:none;max-width:90%;font-size:13px}
-#joystick{position:fixed;z-index:8;bottom:22px;left:20px;width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff70;touch-action:none}
-#stick{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#ffffffb0}
-.control{position:fixed;z-index:8;right:20px;bottom:28px;width:68px;height:68px;border-radius:50%;background:#1688d8dd;border:2px solid white}
-#run{right:100px;bottom:42px;background:#159b59dd}
-#interact{right:20px;bottom:112px;background:#c27a16}
-#jump{right:20px;bottom:28px}
+#notice{position:fixed;z-index:10;top:115px;left:50%;transform:translateX(-50%);background:#101820ed;padding:10px 15px;border-radius:12px;text-align:center;pointer-events:none;font-size:13px;max-width:90%}
+#joystick{position:fixed;z-index:8;bottom:20px;left:20px;width:120px;height:120px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff70;touch-action:none}
+#stick{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:#ffffffc9}
+.control{position:fixed;z-index:8;right:20px;bottom:25px;width:65px;height:65px;border-radius:50%;background:#1688d8dd;border:2px solid white}
+#run{right:95px;bottom:40px;background:#159b59}
+#interact{right:20px;bottom:105px;background:#c27a16}
 #help{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff9;white-space:nowrap;z-index:4}
-#modal{display:none;position:fixed;z-index:20;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}
-#modalbox{background:#172431;border:1px solid #ffffff55;border-radius:16px;padding:18px;width:min(340px,95vw);max-height:80vh;overflow:auto}
-#modalbox h2{margin-top:0;color:#ffd447}
+#modal{display:none;position:fixed;z-index:20;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
+#modalbox{background:#172431;border:1px solid #ffffff55;border-radius:16px;padding:18px;width:min(360px,95vw);max-height:80vh;overflow:auto}
+#modalbox h2{color:#ffd447}
 #modalbox button{margin:4px}
 #close{float:right;background:#a33}
-@media(min-width:800px){#joystick{width:110px;height:110px}#stick{left:31px;top:31px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-
 <div id="hud" class="panel">
-<b>🐯 STEAL A SHERU BHAI</b>
+<b>🐯 STEAL A SHERU BHAI 2.0</b>
 <div id="stats">Loading...</div>
 </div>
-
 <div id="menu" class="panel">
-<button onclick="openMenu('inventory')">🎒 INVENTORY</button>
-<button onclick="openMenu('base')">🏠 MY BASE</button>
-<button onclick="openMenu('quests')">📜 QUESTS</button>
-<button onclick="openMenu('leaderboard')">🏆 LEADERBOARD</button>
-<button onclick="openMenu('shop')">🛒 SHOP</button>
-<button onclick="openMenu('settings')">⚙️ SETTINGS</button>
+<button onclick="openMenu('SHOP')">🛒 SHOP</button>
+<button onclick="openMenu('INVENTORY')">🎒 INVENTORY</button>
+<button onclick="openMenu('BASE')">🏠 MY BASE</button>
+<button onclick="openMenu('QUESTS')">📜 QUESTS</button>
+<button onclick="openMenu('UPGRADES')">⬆ UPGRADES</button>
+<button onclick="openMenu('REBIRTH')">♻ REBIRTH</button>
+<button onclick="openMenu('LEADERBOARD')">🏆 LEADERBOARD</button>
+<button onclick="openMenu('HELP')">❔ HELP</button>
 </div>
-
-<div id="notice">Loading your world...</div>
-
+<div id="notice">Loading 3D world...</div>
 <div id="joystick"><div id="stick"></div></div>
-<button class="control" id="jump">JUMP</button>
-<button class="control" id="run">RUN</button>
-<button class="control" id="interact">BUY / USE</button>
-<div id="help">WASD move · Mouse drag camera · Space jump · E interact · Shift sprint</div>
-
-<div id="modal">
-<div id="modalbox">
-<button id="close" onclick="closeMenu()">CLOSE</button>
-<div id="modalcontent"></div>
-</div>
-</div>
+<button class="control" id="jump">⬆</button>
+<button class="control" id="run">🏃</button>
+<button class="control" id="interact">E</button>
+<div id="help">Move: joystick / WASD • Camera: drag • Jump: button / Space • Interact: E</div>
+<div id="modal"><div id="modalbox"><button id="close" onclick="closeMenu()">X</button><div id="modalcontent"></div></div></div>
 
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
-"use strict";
-
 const canvas=document.getElementById("game");
 const notice=document.getElementById("notice");
-
+const stats=document.getElementById("stats");
 if(!window.BABYLON){
- notice.textContent="3D engine failed to load. Check internet and refresh.";
- throw new Error("Babylon engine failed");
+ notice.textContent="3D engine failed to load. Check your internet and refresh.";
+ throw new Error("Babylon.js did not load");
 }
-
-const B=window.BABYLON;
-const engine=new B.Engine(canvas,true);
-const scene=new B.Scene(engine);
-scene.clearColor=new B.Color4(.48,.72,.91,1);
-scene.collisionsEnabled=true;
-
-const hemi=new B.HemisphericLight("hemi",new B.Vector3(0,1,0),scene);
-hemi.intensity=.85;
-const sun=new B.DirectionalLight("sun",new B.Vector3(-.5,-1,.5),scene);
-sun.position=new B.Vector3(20,35,-20);
-sun.intensity=.9;
-
-function mat(name,color,emission){
- const m=new B.StandardMaterial(name,scene);
- m.diffuseColor=B.Color3.FromHexString(color);
- if(emission)m.emissiveColor=B.Color3.FromHexString(emission);
+const engine=new BABYLON.Engine(canvas,true);
+const scene=new BABYLON.Scene(engine);
+scene.clearColor=new BABYLON.Color4(.48,.75,.95,1);
+const camera=new BABYLON.FollowCamera("camera",new BABYLON.Vector3(0,5,-10),scene);
+camera.radius=10;camera.heightOffset=4;camera.rotationOffset=180;
+camera.cameraAcceleration=.08;camera.maxCameraSpeed=12;
+scene.activeCamera=camera;
+const light=new BABYLON.HemisphericLight("sun",new BABYLON.Vector3(0,1,0),scene);
+light.intensity=.9;
+const sun=new BABYLON.DirectionalLight("sunlight",new BABYLON.Vector3(-.5,-1,.5),scene);
+sun.intensity=.7;
+function mat(name,color){
+ const m=new BABYLON.StandardMaterial(name,scene);
+ m.diffuseColor=BABYLON.Color3.FromHexString(color);
  return m;
 }
-const grass=mat("grass","#579d48");
-const road=mat("road","#4b535d");
-const concrete=mat("concrete","#aab5bd");
-const blue=mat("blue","#2188df");
-const skin=mat("skin","#e8b68d");
-const black=mat("black","#242936");
-const gold=mat("gold","#ffd447");
+const green=mat("grass","#398c42");
+const road=mat("road","#343c47");
+const blue=mat("blue","#238bd8");
+const gold=mat("gold","#ffc928");
+const brown=mat("brown","#795438");
+const red=mat("red","#dc4545");
 const white=mat("white","#eeeeee");
-const red=mat("red","#dc4141");
-const green=mat("green","#25a65a");
-const purple=mat("purple","#9b55cf");
-const water=mat("water","#168fdb");
-
-function box(name,x,y,z,w,h,d,m){
- const o=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
- o.position.set(x,y,z);o.material=m;
- return o;
+const dark=mat("dark","#263544");
+const purple=mat("purple","#9854db");
+const water=mat("water","#188dc9");
+const floor=BABYLON.MeshBuilder.CreateGround("ground",{width:180,height:180},scene);
+floor.material=green;
+function box(name,x,y,z,w,h,d,material){
+ const m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
+ m.position.set(x,y,z);m.material=material;return m;
 }
-function sphere(name,x,y,z,size,m){
- const o=B.MeshBuilder.CreateSphere(name,{diameter:size,segments:12},scene);
- o.position.set(x,y,z);o.material=m;
- return o;
+function cylinder(name,x,y,z,diam,height,material){
+ const m=BABYLON.MeshBuilder.CreateCylinder(name,{diameter:diam,height},scene);
+ m.position.set(x,y,z);m.material=material;return m;
 }
-function cylinder(name,x,y,z,h,d,m){
- const o=B.MeshBuilder.CreateCylinder(name,{height:h,diameter:d,tessellation:12},scene);
- o.position.set(x,y,z);o.material=m;
- return o;
-}
-
-// World ground and roads
-const ground=B.MeshBuilder.CreateGround("ground",{width:180,height:180},scene);
-ground.material=grass;
-ground.checkCollisions=true;
-box("road1",0,.025,0,180,.05,12,road);
-box("road2",0,.03,0,12,.06,180,road);
-
+// Roads
+box("main road",0,.03,0,12,.08,150,road);
+box("cross road",0,.04,0,150,.08,12,road);
 // City buildings
-const obstacles=[];
-function building(x,z,w,d,h,color){
- const m=mat("building"+x+z,color);
- const b=box("building",x,h/2,z,w,h,d,m);
- b.checkCollisions=true;
- obstacles.push({x,z,w,d});
- box("roof",x,h+.12,z,w+.3,.25,d+.3,concrete);
- for(let y=2;y<h-1;y+=2){
-  for(let xx=-w/2+1;xx<w/2;xx+=2){
-   const win=box("window",x+xx,y,z-d/2-.03,.8,.8,.06,mat("window","#9de4f2"));
-  }
- }
+for(let i=0;i<24;i++){
+ let x=(i%6)*15-40;
+ let z=Math.floor(i/6)*17-35;
+ let h=7+(i%5)*3;
+ let b=box("building",x,h/2,z,9,h,9,
+  [blue,red,purple,dark,white][i%5]);
+ box("roof",x,h+.2,z,9,.4,9,gold);
 }
-building(-22,-18,12,12,12,"#d88a4a");
-building(22,-18,12,12,16,"#9462bb");
-building(-22,20,13,12,9,"#d55d59");
-building(22,20,12,12,13,"#d2b94d");
-building(-43,0,9,12,8,"#4e86aa");
-building(43,0,9,12,11,"#bd6b8c");
-
 // Mountains
-for(let i=0;i<12;i++){
- const x=(i%4)*38-57;
- const z=Math.floor(i/4)*38-38;
- const mountain=B.MeshBuilder.CreateCylinder("mountain",
-  {height:25+Math.random()*12,diameterTop:1,diameterBottom:35,tessellation:5},scene);
- mountain.position.set(x,12,z);
- mountain.material=mat("mountain"+i,i%2?"#647c61":"#73866b");
+for(let i=0;i<14;i++){
+ let x=-65+i*10;
+ let z=62+(i%3)*5;
+ let m=BABYLON.MeshBuilder.CreateCylinder("mountain",
+ {diameterTop:0,diameterBottom:24,height:22+(i%4)*5,tessellation:5},scene);
+ m.position.set(x,13,z);m.material=brown;
 }
-
-// Trees
-const trunk=mat("trunk","#81512d"),leaves=mat("leaves","#237844");
-for(let i=0;i<50;i++){
- const x=Math.random()*150-75,z=Math.random()*150-75;
- if(Math.abs(x)<30&&Math.abs(z)<30)continue;
- cylinder("tree trunk",x,1,z,2,.45,trunk);
- const top=sphere("tree leaves",x,3,z,3,leaves);
+// Forest
+for(let i=0;i<32;i++){
+ let x=-65+(i%8)*7;
+ let z=-55+Math.floor(i/8)*9;
+ cylinder("tree trunk",x,1,z,1,2,brown);
+ const top=BABYLON.MeshBuilder.CreateCylinder("tree top",
+ {diameterTop:0,diameterBottom:6,height:8,tessellation:7},scene);
+ top.position.set(x,5,z);top.material=green;
 }
-
-// Base
-box("base floor",0,.12,37,24,.25,19,blue);
-box("base back",0,2,46,24,4,.5,white);
-box("base left",-12,2,37,.5,4,18,white);
-box("base right",12,2,37,.5,4,18,white);
-box("base sign",0,4.5,45.65,8,1,.3,gold);
-box("safe hill",0,1,61,18,2,15,green);
-
-// Shop and conveyor
-box("shop floor",0,.15,-18,35,.3,14,concrete);
-box("belt",0,.55,-18,31,.3,4,black);
-box("belt left",-15,.85,-18,.35,.3,4,white);
-box("belt right",15,.85,-18,.35,.3,4,white);
-box("shop roof",0,8,-18,35,.5,14,blue);
-box("shop post",-16,4,-24,.5,8,.5,white);
-box("shop post",16,4,-24,.5,8,.5,white);
-box("shop post",-16,4,-12,.5,8,.5,white);
-box("shop post",16,4,-12,.5,8,.5,white);
-
-// Player model
-const player=new B.TransformNode("player",scene);
-const body=box("player body",0,0,0,.85,1.2,.5,blue);
-body.parent=player;body.position.y=1.35;
-const head=sphere("player head",0,0,0,.75,skin);
-head.parent=player;head.position.y=2.25;
-const leg1=box("left leg",0,0,0,.3,.8,.35,black);
-leg1.parent=player;leg1.position.set(-.23,.4,0);
-const leg2=leg1.clone("right leg");leg2.parent=player;leg2.position.x=.23;
-const arm1=box("left arm",0,0,0,.25,.9,.3,skin);
-arm1.parent=player;arm1.position.set(-.58,1.35,0);
-const arm2=arm1.clone("right arm");arm2.parent=player;arm2.position.x=.58;
-player.position.set(0,0,5);
-
-// Camera
-let yaw=0,pitch=.25,distance=9;
-const camera=new B.FreeCamera("camera",new B.Vector3(0,5,-9),scene);
-camera.minZ=.1;
-camera.fov=.85;
-function updateCamera(){
- const target=player.position.add(new B.Vector3(0,1.35,0));
- camera.position=target.add(new B.Vector3(
-  Math.sin(yaw)*distance,
-  2+pitch*distance,
-  -Math.cos(yaw)*distance
- ));
- camera.setTarget(target);
-}
-
-// Original character data
-const characterData=[
- {name:"Sheru Bhai",rarity:"Common",price:50,income:2,color:"#e4a36c"},
- {name:"Blue Sheru",rarity:"Common",price:100,income:4,color:"#2796df"},
- {name:"Purple Monster",rarity:"Rare",price:250,income:9,color:"#9d50cf"},
- {name:"Diamond Tiger",rarity:"Epic",price:700,income:20,color:"#5de1e8"},
- {name:"Golden Sheru",rarity:"Legendary",price:1800,income:55,color:"#ffd447"},
- {name:"Dragon Sheru",rarity:"Mythic",price:5000,income:140,color:"#e83b53"},
- {name:"Forest Beast",rarity:"Rare",price:350,income:12,color:"#44aa56"},
- {name:"Shadow Tiger",rarity:"Epic",price:950,income:30,color:"#56516d"},
- {name:"Cosmic Sheru",rarity:"Mythic",price:8000,income:200,color:"#b76bff"}
-];
-
-let coins=500;
-let inventory=[];
-let rebirths=0;
-let totalBought=0;
-let survived=0;
-let ownedSlots=[];
-let currentQuest=0;
-let dailyClaimed=false;
-let vehicleMode=false;
+// Player
+const player=new BABYLON.TransformNode("player",scene);
+const body=box("player body",0,1,0,1,1.5,.6,blue);
+body.parent=player;body.position.y=1;
+const head=BABYLON.MeshBuilder.CreateSphere("player head",{diameter: .85},scene);
+head.parent=player;head.position.y=2.25;head.material=gold;
+const leg1=box("leg1",-.25,.25,0,.3,.8,.35,dark);
+const leg2=box("leg2",.25,.25,0,.3,.8,.35,dark);
+leg1.parent=player;leg2.parent=player;
+player.position.set(0,0,-20);
+camera.lockedTarget=player;
+let move={x:0,y:0},keys={};
+let speed=.13,sprinting=false,vertical=0,onGround=true;
+let coins=250,rebirth=0,owned=[],income=0,level=1;
+let totalBought=0,questCount=0;
+let lastSave=Date.now();
+let inventoryData=[];
+let shopItems=[];
+let wave=null;
+let dayTime=0;
 let pet=null;
 let guards=[];
-let shopCharacters=[];
-let tsunamiActive=false;
-let waveZ=-90;
-let waveMesh=null;
-let waveTimer=0;
-let dayTime=0;
-let gameTime=0;
-let lastSave=0;
-
-function saveGame(){
- try{
-  localStorage.setItem("sheruSave",JSON.stringify({
-   coins,inventory,rebirths,totalBought,survived,dailyClaimed,currentQuest
-  }));
- }catch(e){}
+let car=null;
+let baseLevel=1;
+let lastDaily=localStorage.getItem("sheruDaily")||"";
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem("sheruSave")||"null")}catch(e){}
+if(saved){
+ coins=saved.coins??coins;rebirth=saved.rebirth??0;
+ owned=saved.owned||[];baseLevel=saved.baseLevel||1;
+ totalBought=saved.totalBought||0;
 }
-function loadGame(){
- try{
-  const s=JSON.parse(localStorage.getItem("sheruSave")||"null");
-  if(s){
-   coins=s.coins??500;
-   inventory=Array.isArray(s.inventory)?s.inventory:[];
-   rebirths=s.rebirths||0;
-   totalBought=s.totalBought||0;
-   survived=s.survived||0;
-   dailyClaimed=s.dailyClaimed||false;
-   currentQuest=s.currentQuest||0;
-  }
- }catch(e){}
+function save(){
+ localStorage.setItem("sheruSave",JSON.stringify({
+ coins,rebirth,owned,baseLevel,totalBought
+ }));
 }
-loadGame();
-
-function createCharacterModel(data,x,y,z,scale=1){
- const root=new B.TransformNode(data.name,scene);
- root.position.set(x,y,z);
- root.scaling.setAll(scale);
- const color=mat(data.name+"color",data.color);
- const torso=B.MeshBuilder.CreateBox("character body",{width:1,height:1.2,depth:.7},scene);
- torso.parent=root;torso.position.y=1.1;torso.material=color;
- const h=sphere("character head",0,0,0,.9,color);
- h.parent=root;h.position.y=2;
- const eye1=sphere("eye",-0.2,0,0,.12,white);
- eye1.parent=root;eye1.position.set(-.18,2.08,-.4);
- const eye2=eye1.clone("eye2");eye2.parent=root;eye2.position.x=.18;
- const foot1=box("foot",0,0,0,.35,.5,.5,black);
- foot1.parent=root;foot1.position.set(-.25,.25,0);
- const foot2=foot1.clone("foot2");foot2.parent=root;foot2.position.x=.25;
- if(data.rarity==="Legendary"||data.rarity==="Mythic"){
-  const aura=sphere("aura",0,0,0,3,data.rarity==="Mythic"?purple:gold);
-  aura.parent=root;aura.position.y=1.2;aura.material.alpha=.2;
- }
+function character(name,rarity,price,earn,color){
+ return {name,rarity,price,earn,color};
+}
+const characters=[
+character("Sheru Tiger","Common",50,2,"#f6a623"),
+character("Mini Sheru","Common",75,3,"#f5d76e"),
+character("Forest Sheru","Common",100,4,"#36a65c"),
+character("Rock Bhai","Common",120,5,"#888888"),
+character("Blue Sheru","Common",150,6,"#3498db"),
+character("Fire Bhai","Rare",250,10,"#e74c3c"),
+character("Ice Tiger","Rare",300,12,"#7ed6df"),
+character("Ninja Sheru","Rare",350,14,"#333333"),
+character("Golden Cub","Rare",400,16,"#ffd700"),
+character("Speed Bhai","Rare",450,18,"#00cec9"),
+character("Thunder Tiger","Epic",700,25,"#9b59b6"),
+character("King Sheru","Epic",850,30,"#f1c40f"),
+character("Cyber Bhai","Epic",950,35,"#00bcd4"),
+character("Shadow Tiger","Epic",1100,40,"#34495e"),
+character("Jungle King","Epic",1300,45,"#27ae60"),
+character("Dragon Sheru","Legendary",2000,70,"#e74c3c"),
+character("Galaxy Bhai","Legendary",2500,85,"#8e44ad"),
+character("Royal Tiger","Legendary",3000,100,"#f39c12"),
+character("Diamond Sheru","Legendary",3500,120,"#74b9ff"),
+character("Storm King","Legendary",4000,140,"#636e72"),
+character("Cosmic Tiger","Mythic",6500,220,"#e84393"),
+character("Rainbow Sheru","Mythic",7500,260,"#00cec9"),
+character("Infinity Bhai","Mythic",9000,300,"#6c5ce7"),
+character("God Sheru","Mythic",12000,400,"#f1c40f"),
+character("Ultra Tiger","Mythic",15000,500,"#fd79a8"),
+character("Moon Bhai","Mythic",18000,600,"#dfe6e9"),
+character("Sun Sheru","Mythic",22000,750,"#ff9f43"),
+character("Crystal Tiger","Mythic",27000,900,"#00cec9"),
+character("Legend Bhai","Mythic",35000,1200,"#a29bfe"),
+character("Ultimate Sheru","Mythic",50000,1800,"#ffd700")
+];
+function makeCharacterModel(c,x,z){
+ const root=new BABYLON.TransformNode(c.name,scene);
+ const torso=box(c.name+" body",x,1,z,1,1.4,.7,mat(c.name+"mat",c.color));
+ torso.parent=root;torso.position.set(0,1,0);
+ const h=BABYLON.MeshBuilder.CreateSphere(c.name+" head",{diameter:1},scene);
+ h.parent=root;h.position.y=2;h.material=gold;
+ root.position.set(x,0,z);
  return root;
 }
-
-// Conveyor characters
-function spawnShopCharacter(){
- if(shopCharacters.length>=5)return;
- const data=characterData[Math.floor(Math.random()*characterData.length)];
- const model=createCharacterModel(data,-14,.75,-18,.65);
- shopCharacters.push({data,model,x:-14});
+// Base
+box("base floor",0,.12,25,24,.3,22,blue);
+box("base roof",0,5,25,24,.3,22,gold);
+box("base sign",0,6,14,8,2,.4,white);
+let baseSlots=[];
+for(let i=0;i<6;i++){
+ let x=-8+(i%3)*8,z=20+Math.floor(i/3)*9;
+ box("display pad",x,.35,z,5,.35,5,gold);
+ baseSlots.push({x,z,mesh:null});
 }
-for(let i=0;i<4;i++)spawnShopCharacter();
-
-function rarityColor(r){
- return ({Common:"#aaa",Rare:"#55aaff",Epic:"#bd65ff",Legendary:"#ffd447",Mythic:"#ff5478"})[r]||"white";
+function placeOwned(){
+ baseSlots.forEach((s,i)=>{
+  if(s.mesh){s.mesh.dispose();s.mesh=null}
+  if(owned[i]){
+   let c=characters.find(a=>a.name===owned[i]);
+   if(c)s.mesh=makeCharacterModel(c,s.x,s.z);
+  }
+ });
 }
-
-function say(t){
- notice.textContent=t;
- notice.style.display="block";
- clearTimeout(say.timer);
- say.timer=setTimeout(()=>notice.style.display="none",2800);
+placeOwned();
+// Conveyor shop
+box("shop floor",0,.3,-4,32,.6,9,dark);
+box("belt",0,.65,-4,29,.25,5,road);
+for(let i=0;i<12;i++)box("belt roller",-14+i*2.5,.8,-6,1,.3,.4,gold);
+let spawnTimer=0;
+function spawnShop(){
+ if(shopItems.length>=5)return;
+ let c=characters[Math.floor(Math.random()*characters.length)];
+ let model=makeCharacterModel(c,-14,-4);
+ shopItems.push({data:c,mesh:model,x:-14,z:-4});
 }
-
-// Character display at base
-function addToBase(data){
- const index=ownedSlots.length;
- const x=-8+(index%4)*5.3;
- const z=32+Math.floor(index/4)*6;
- const model=createCharacterModel(data,x,.4,z,.8);
- ownedSlots.push(model);
-}
-
-// Restore saved character models
-for(const name of inventory){
- const data=characterData.find(c=>c.name===name);
- if(data)addToBase(data);
-}
-
-// Pets
-function createPet(){
+for(let i=0;i<4;i++)spawnShop();
+// Pet
+function makePet(){
  if(pet)pet.dispose();
- pet=sphere("pet",player.position.x,0,player.position.z,1,gold);
+ pet=BABYLON.MeshBuilder.CreateSphere("pet",{diameter:1},scene);
+ pet.material=gold;
 }
-if(inventory.length>0)createPet();
-
-// Guards
-for(let i=0;i<3;i++){
- const guard=box("security guard",-9+i*9,.9,43,.7,1.8,.7,red);
- sphere("guard head",-9+i*9,2,43,.65,skin);
- guards.push(guard);
+function showNotice(t){
+ notice.textContent=t;notice.style.display="block";
+ clearTimeout(showNotice.timer);
+ showNotice.timer=setTimeout(()=>notice.style.display="none",2500);
 }
-
-// Vehicle
-const car=new B.TransformNode("car",scene);
-const carBody=box("car body",0,0,0,2.4,.8,4,red);
-carBody.parent=car;carBody.position.y=.8;
-const carTop=box("car roof",0,0,0,1.6,.8,2,blue);
-carTop.parent=car;carTop.position.set(0,1.5,-.2);
-for(const x of [-1,1])for(const z of [-1.3,1.3]){
- const wheel=cylinder("wheel",0,0,0,.35,.75,black);
- wheel.parent=car;wheel.position.set(x,0.5,z);
- wheel.rotation.z=Math.PI/2;
+function nearbyShop(){
+ return shopItems.find(o=>BABYLON.Vector3.Distance(player.position,o.mesh.position)<4);
 }
-car.position.set(5,0,34);
-car.setEnabled(false);
-
-// Movement input
-const keys={};
+function buy(){
+ let item=nearbyShop();
+ if(!item){showNotice("Walk close to a shop character first!");return}
+ if(owned.length>=baseSlots.length){showNotice("Your base is full! Upgrade your base.");return}
+ if(coins<item.data.price){showNotice("Not enough coins!");return}
+ coins-=item.data.price;owned.push(item.data.name);
+ income+=item.data.earn;totalBought++;questCount++;
+ item.mesh.dispose();
+ shopItems=shopItems.filter(x=>x!==item);
+ placeOwned();spawnShop();save();
+ showNotice("You bought "+item.data.name+"!");
+ updateHUD();
+}
+function upgrade(){
+ let cost=baseLevel*500;
+ if(coins<cost){showNotice("Need "+cost+" coins to upgrade!");return}
+ coins-=cost;baseLevel++;
+ if(baseLevel===2){
+  baseSlots.push({x:-8,z:29,mesh:null},{x:0,z:29,mesh:null},{x:8,z:29,mesh:null});
+ }
+ placeOwned();save();showNotice("Base upgraded!");
+}
+function jump(){
+ if(onGround){vertical=.22;onGround=false}
+}
+document.getElementById("jump").addEventListener("pointerdown",jump);
+document.getElementById("interact").addEventListener("pointerdown",buy);
+document.getElementById("run").addEventListener("pointerdown",()=>sprinting=true);
+document.getElementById("run").addEventListener("pointerup",()=>sprinting=false);
+document.getElementById("run").addEventListener("pointerleave",()=>sprinting=false);
 window.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
- if(e.code==="Space"){e.preventDefault();jump()}
- if(e.key.toLowerCase()==="e")interact();
+ if(e.code==="Space")jump();
+ if(e.key.toLowerCase()==="e")buy();
 });
 window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-
-let joyX=0,joyY=0,joyId=null;
-const joystick=document.getElementById("joystick");
+// Mobile joystick
+const joy=document.getElementById("joystick");
 const stick=document.getElementById("stick");
+let joyId=null;
+joy.addEventListener("pointerdown",e=>{
+ joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);
+});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
 function joyMove(e){
- const r=joystick.getBoundingClientRect();
+ const r=joy.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
- const max=42,len=Math.hypot(dx,dy);
+ let len=Math.hypot(dx,dy),max=42;
  if(len>max){dx=dx/len*max;dy=dy/len*max}
- joyX=dx/max;joyY=dy/max;
- stick.style.left=(36+dx)+"px";
- stick.style.top=(36+dy)+"px";
+ move.x=dx/max;move.y=dy/max;
+ stick.style.left=(34+dx)+"px";stick.style.top=(34+dy)+"px";
 }
-function resetJoy(){
- joyX=0;joyY=0;joyId=null;
- stick.style.left="36px";stick.style.top="36px";
+function joyEnd(e){
+ if(e.pointerId!==joyId)return;
+ joyId=null;move={x:0,y:0};
+ stick.style.left="34px";stick.style.top="34px";
 }
-joystick.addEventListener("pointerdown",e=>{
- e.preventDefault();joyId=e.pointerId;
- joystick.setPointerCapture(e.pointerId);joyMove(e);
-});
-joystick.addEventListener("pointermove",e=>{
- if(e.pointerId===joyId)joyMove(e);
-});
-joystick.addEventListener("pointerup",resetJoy);
-joystick.addEventListener("pointercancel",resetJoy);
-
-// Camera touch/mouse drag
+joy.addEventListener("pointerup",joyEnd);
+joy.addEventListener("pointercancel",joyEnd);
+// Camera drag
 let dragging=false,lastX=0,lastY=0;
 canvas.addEventListener("pointerdown",e=>{
  dragging=true;lastX=e.clientX;lastY=e.clientY;
@@ -404,318 +323,132 @@ canvas.addEventListener("pointerdown",e=>{
 window.addEventListener("pointerup",()=>dragging=false);
 window.addEventListener("pointermove",e=>{
  if(!dragging)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ camera.rotationOffset+= (e.clientX-lastX)*.35;
+ camera.heightOffset=Math.max(2,Math.min(9,camera.heightOffset-(e.clientY-lastY)*.025));
  lastX=e.clientX;lastY=e.clientY;
- yaw-=dx*.006;
- pitch=Math.max(-.05,Math.min(.7,pitch+dy*.004));
 });
-
-// Jump and sprint
-let vertical=0,onGround=true,sprinting=false;
-function jump(){
- if(onGround&&!vehicleMode){vertical=8;onGround=false}
-}
-document.getElementById("jump").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
-});
-const runBtn=document.getElementById("run");
-runBtn.addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});
-runBtn.addEventListener("pointerup",()=>sprinting=false);
-runBtn.addEventListener("pointercancel",()=>sprinting=false);
-runBtn.addEventListener("lostpointercapture",()=>sprinting=false);
-
-// Interaction
-function distanceTo(x,z){
- return Math.hypot(player.position.x-x,player.position.z-z);
-}
-function interact(){
- if(vehicleMode){
-  vehicleMode=false;
-  car.setEnabled(false);
-  player.setEnabled(true);
-  player.position.set(car.position.x,0,car.position.z);
-  say("You left your vehicle.");
-  return;
- }
- let nearest=null,dist=999;
- for(const item of shopCharacters){
-  const d=distanceTo(item.x,-18);
-  if(d<dist){dist=d;nearest=item}
- }
- if(nearest&&dist<8){
-  const data=nearest.data;
-  if(coins<data.price){say("Not enough coins! Need "+data.price);return}
-  coins-=data.price;
-  inventory.push(data.name);
-  totalBought++;
-  addToBase(data);
-  nearest.model.dispose();
-  shopCharacters=shopCharacters.filter(a=>a!==nearest);
-  say("You bought "+data.name+"! +"+data.income+" coins per second at base.");
-  createPet();
-  saveGame();
-  return;
- }
- if(distanceTo(5,34)<5){
-  vehicleMode=true;
-  player.setEnabled(false);
-  car.setEnabled(true);
-  car.position.set(player.position.x,0,player.position.z);
-  say("Vehicle mode! Use WASD or joystick to drive.");
-  return;
- }
- if(distanceTo(0,61)<9){
-  say("SAFE ZONE: You are protected from the tsunami.");
-  return;
- }
- say("Walk near a shop character, vehicle or safe zone to interact.");
-}
-document.getElementById("interact").addEventListener("pointerdown",e=>{
- e.preventDefault();interact();
-});
-
-// Menus
-function openMenu(type){
- const modal=document.getElementById("modal");
- const content=document.getElementById("modalcontent");
- modal.style.display="flex";
- let html="";
- if(type==="inventory"){
-  html="<h2>🎒 Inventory</h2>";
-  html+="<p>Collected: "+inventory.length+"</p>";
-  if(!inventory.length)html+="No characters yet. Visit the conveyor shop!";
-  inventory.forEach(n=>html+="<p>🐯 "+n+"</p>");
- }
- if(type==="base"){
-  html="<h2>🏠 My Base</h2><p>Characters displayed: "+inventory.length+"</p>";
-  html+="<p>Income: "+inventory.reduce((s,n)=>s+(characterData.find(c=>c.name===n)?.income||0),0)+" coins/sec</p>";
-  html+="<p>Base level: "+(rebirths+1)+"</p>";
-  html+="<button onclick='upgradeBase()'>UPGRADE BASE (500 coins)</button>";
- }
- if(type==="quests"){
-  html="<h2>📜 Quests</h2>";
-  html+="<p>Buy 3 characters: "+Math.min(totalBought,3)+"/3</p>";
-  html+="<p>Survive 1 tsunami: "+Math.min(survived,1)+"/1</p>";
-  html+="<button onclick='claimQuest()'>CLAIM QUEST REWARD</button>";
- }
- if(type==="leaderboard"){
-  html="<h2>🏆 Leaderboard</h2><p>1. You — "+coins+" coins</p>";
-  html+="<p>2. Sheru Champion — 0 coins</p><p>3. Golden Tiger — 0 coins</p>";
-  html+="<small>Local demo leaderboard. Online rankings need a server.</small>";
- }
- if(type==="shop"){
-  html="<h2>🛒 Character Shop</h2>";
-  characterData.forEach(c=>{
-   html+="<p><b style='color:"+rarityColor(c.rarity)+"'>"+c.name+"</b> — "+c.rarity+"<br>Price: "+c.price+" | Income: "+c.income+"/sec</p>";
-  });
- }
- if(type==="settings"){
-  html="<h2>⚙️ Settings</h2>";
-  html+="<button onclick='claimDaily()'>🎁 DAILY REWARD</button>";
-  html+="<button onclick='startTsunami()'>🌊 START TSUNAMI EVENT</button>";
-  html+="<button onclick='rebirth()'>🔄 REBIRTH</button>";
-  html+="<button onclick='saveGame()'>💾 SAVE GAME</button>";
-  html+="<p>Game progress is saved in this browser.</p>";
- }
- content.innerHTML=html;
-}
-function closeMenu(){document.getElementById("modal").style.display="none"}
-function upgradeBase(){
- if(coins<500){say("Need 500 coins!");return}
- coins-=500;rebirths++;
- say("Base upgraded! Level "+(rebirths+1));
- closeMenu();saveGame();
-}
-function claimQuest(){
- if(totalBought>=3&&survived>=1){
-  coins+=1000;totalBought=0;survived=0;
-  say("Quest completed! +1000 coins");
-  saveGame();closeMenu();
- }else say("Complete both quests first!");
-}
-function claimDaily(){
- if(dailyClaimed){say("Daily reward already collected.");return}
- coins+=500;dailyClaimed=true;
- say("Daily reward collected! +500 coins");
- saveGame();closeMenu();
-}
-function rebirth(){
- const required=5000*(rebirths+1);
- if(coins<required){say("You need "+required+" coins to rebirth.");return}
- coins=0;rebirths++;
- say("REBIRTH! Your income multiplier increased.");
- saveGame();closeMenu();
-}
-window.openMenu=openMenu;
-window.closeMenu=closeMenu;
-window.upgradeBase=upgradeBase;
-window.claimQuest=claimQuest;
-window.claimDaily=claimDaily;
-window.rebirth=rebirth;
-
 // Tsunami event
-function startTsunami(){
- if(tsunamiActive){say("Tsunami is already active!");return}
- tsunamiActive=true;waveZ=-85;waveTimer=0;
- if(waveMesh)waveMesh.dispose();
- waveMesh=box("tsunami",0,5,waveZ,170,10,8,water);
- waveMesh.material.alpha=.85;
- say("🌊 TSUNAMI! Run to the green safe hill!");
- closeMenu();
+function startWave(){
+ if(wave)return;
+ wave=box("tsunami",0,7,-80,100,14,5,water);
+ showNotice("🌊 TSUNAMI! Reach the high safe zone!");
 }
-window.startTsunami=startTsunami;
-
-// Game loop
-let walkTime=0;
-let last=performance.now();
-let incomeTimer=0;
-let spawnTimer=0;
-let petTimer=0;
-
-function blocked(x,z){
- if(Math.abs(x)>85||Math.abs(z)>85)return true;
- for(const o of obstacles){
-  if(Math.abs(x-o.x)<o.w/2+.5&&Math.abs(z-o.z)<o.d/2+.5)return true;
+function updateWave(){
+ if(!wave)return;
+ wave.position.z+=.28;
+ if(Math.abs(player.position.z-wave.position.z)<4 && player.position.y<5){
+  player.position.set(0,0,25);
+  showNotice("You escaped to the safe zone!");
  }
- return false;
+ if(wave.position.z>100){wave.dispose();wave=null;showNotice("Tsunami event finished!")}
+}
+setInterval(()=>{if(!wave)startWave()},90000);
+// Daily reward
+function dailyReward(){
+ let today=new Date().toDateString();
+ if(lastDaily===today){showNotice("You already claimed today's reward!");return}
+ coins+=500;lastDaily=today;
+ localStorage.setItem("sheruDaily",today);save();
+ showNotice("Daily reward: +500 coins!");
+ updateHUD();
 }
 function updateHUD(){
- const income=inventory.reduce((s,n)=>s+(characterData.find(c=>c.name===n)?.income||0),0);
- document.getElementById("stats").innerHTML=
-  "🪙 Coins: "+Math.floor(coins)+
-  "<br>🐯 Characters: "+inventory.length+
-  "<br>⚡ Income: "+income+"/sec"+
-  "<br>🔄 Rebirths: "+rebirths;
+ stats.innerHTML="💰 Coins: <b>"+Math.floor(coins)+"</b><br>🏠 Characters: "+owned.length+"/"+baseSlots.length+
+ "<br>⚡ Income: "+income+"/sec<br>♻ Rebirth: "+rebirth+"<br>⭐ Base: "+baseLevel;
 }
-function gameLoop(){
- const now=performance.now();
- const dt=Math.min((now-last)/1000,.04);
- last=now;gameTime+=dt;
-
- // Day/night
- dayTime+=dt*.025;
- const daylight=(Math.sin(dayTime)+1)/2;
- hemi.intensity=.25+daylight*.7;
- scene.clearColor=new B.Color4(.08+.42*daylight,.12+.56*daylight,.23+.65*daylight,1);
-
- // Movement
- let f=0,s=0;
- if(keys.w||keys.arrowup)f++;
- if(keys.s||keys.arrowdown)f--;
- if(keys.a||keys.arrowleft)s--;
- if(keys.d||keys.arrowright)s++;
- f-=joyY;s+=joyX;
- const len=Math.hypot(f,s);
- if(len>1){f/=len;s/=len}
- const moving=len>.08;
- const running=sprinting||keys.shift;
- const speed=vehicleMode?15:(running?10:5.5);
- const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt;
- const dz=(Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;
-
- if(vehicleMode){
-  const nx=car.position.x+dx,nz=car.position.z+dz;
-  if(!blocked(nx,car.position.z))car.position.x=nx;
-  if(!blocked(car.position.x,nz))car.position.z=nz;
-  if(moving)car.rotation.y=Math.atan2(dx,dz);
- }else{
-  const nx=player.position.x+dx,nz=player.position.z+dz;
-  if(!blocked(nx,player.position.z))player.position.x=nx;
-  if(!blocked(player.position.x,nz))player.position.z=nz;
-  if(moving){
-   const desired=Math.atan2(dx,dz);
-   let diff=(desired-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;
-   player.rotation.y+=diff*Math.min(1,dt*12);
-   walkTime+=dt*(running?13:8);
-   leg1.rotation.x=Math.sin(walkTime)*.65;
-   leg2.rotation.x=-Math.sin(walkTime)*.65;
-   arm1.rotation.x=-Math.sin(walkTime)*.45;
-   arm2.rotation.x=Math.sin(walkTime)*.45;
-  }else{
-   leg1.rotation.x*=.8;leg2.rotation.x*=.8;
-   arm1.rotation.x*=.8;arm2.rotation.x*=.8;
+function openMenu(type){
+ const content=document.getElementById("modalcontent");
+ let html="<h2>"+type+"</h2>";
+ if(type==="SHOP"){
+  html+="<p>Walk to the moving conveyor and press E near a character to buy it.</p>";
+  html+="<p>Characters rotate through the shop automatically.</p>";
+ }
+ if(type==="INVENTORY"){
+  html+="<p>Your characters:</p>"+(owned.map(x=>"<p>🐯 "+x+"</p>").join("")||"Empty! Buy characters at the conveyor.");
+ }
+ if(type==="BASE"){
+  html+="<p>Base level: "+baseLevel+"</p><p>Character income: "+income+" coins/sec</p>";
+  html+='<button onclick="upgrade()">Upgrade base</button>';
+ }
+ if(type==="QUESTS"){
+  html+="<p>Buy 5 characters. Progress: "+Math.min(questCount,5)+"/5</p>";
+  html+='<button onclick="dailyReward()">Claim daily reward</button>';
+ }
+ if(type==="UPGRADES"){
+  html+="<p>Upgrade your base to unlock more display spaces.</p>";
+  html+='<button onclick="upgrade()">Upgrade base</button>';
+ }
+ if(type==="REBIRTH"){
+  html+="<p>Reset your coins and characters for a rebirth bonus. Requires 10000 coins.</p>";
+  html+='<button onclick="doRebirth()">REBIRTH</button>';
+ }
+ if(type==="LEADERBOARD"){
+  html+="<p>Local player: "+owned.length+" characters</p><p>This prototype leaderboard is on this device only.</p>";
+ }
+ if(type==="HELP"){
+  html+="<p>Joystick / WASD: Move</p><p>Drag screen: Rotate camera</p><p>Jump: Jump button / Space</p><p>E: Buy nearby conveyor character</p><p>Run: Hold run button / Shift</p><p>Walk to your base to see your characters.</p>";
+ }
+ content.innerHTML=html;
+ document.getElementById("modal").style.display="flex";
+}
+function closeMenu(){document.getElementById("modal").style.display="none"}
+function doRebirth(){
+ if(coins<10000){showNotice("You need 10000 coins!");return}
+ coins=0;owned=[];income=0;rebirth++;baseLevel=1;
+ baseSlots=baseSlots.slice(0,6);placeOwned();save();
+ closeMenu();showNotice("Rebirth complete! Income bonus unlocked.");
+ updateHUD();
+}
+window.upgrade=upgrade;
+window.doRebirth=doRebirth;
+window.openMenu=openMenu;
+window.closeMenu=closeMenu;
+makePet();
+updateHUD();
+showNotice("Welcome! Explore and collect Sheru characters!");
+// Main game loop
+engine.runRenderLoop(()=>{
+ const dt=engine.getDeltaTime()/16.67;
+ dayTime+=.0003*dt;
+ let daylight=.65+Math.sin(dayTime)*.25;
+ light.intensity=daylight;
+ let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.y;
+ let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;
+ const direction=new BABYLON.Vector3(side,0,forward);
+ if(direction.length()>1)direction.normalize();
+ let velocity=sprinting||keys.shift? .24:.14;
+ let angle=camera.rotationOffset*Math.PI/180;
+ let dx=direction.x*Math.cos(angle)-direction.z*Math.sin(angle);
+ let dz=direction.x*Math.sin(angle)+direction.z*Math.cos(angle);
+ player.position.x+=dx*velocity*dt;
+ player.position.z+=dz*velocity*dt;
+ if(direction.length()>.05)player.rotation.y=Math.atan2(dx,dz);
+ vertical-=.012*dt;
+ player.position.y+=vertical*dt;
+ if(player.position.y<=0){player.position.y=0;vertical=0;onGround=true}
+ player.position.x=Math.max(-82,Math.min(82,player.position.x));
+ player.position.z=Math.max(-82,Math.min(82,player.position.z));
+ if(pet){
+  pet.position.x+=(player.position.x-2-pet.position.x)*.08;
+  pet.position.y=1;
+  pet.position.z+=(player.position.z+2-pet.position.z)*.08;
+ }
+ shopItems.forEach(o=>{
+  o.mesh.position.x+=.025*dt;
+  if(o.mesh.position.x>14){
+   o.mesh.dispose();
+   shopItems=shopItems.filter(x=>x!==o);
   }
-  vertical-=20*dt;
-  player.position.y+=vertical*dt;
-  if(player.position.y<=0){
-   player.position.y=0;vertical=0;onGround=true;
-  }
-  body.position.y=1.35+(moving?Math.abs(Math.sin(walkTime))*.08:0);
- }
-
- // Camera
- if(vehicleMode){
-  camera.position=car.position.add(new B.Vector3(Math.sin(yaw)*10,5,-Math.cos(yaw)*10));
-  camera.setTarget(car.position.add(new B.Vector3(0,1,0)));
- }else updateCamera();
-
- // Conveyor movement
- spawnTimer+=dt;
- if(spawnTimer>5){spawnTimer=0;spawnShopCharacter()}
- for(const item of shopCharacters){
-  item.x+=dt*2.5;
-  item.model.position.x=item.x;
-  item.model.rotation.y=Math.sin(now*.001)*.2;
-  if(item.x>15){
-   item.model.dispose();
-   shopCharacters=shopCharacters.filter(a=>a!==item);
-  }
- }
-
- // Character income
- incomeTimer+=dt;
- if(incomeTimer>=1){
-  incomeTimer=0;
-  coins+=inventory.reduce((s,n)=>s+(characterData.find(c=>c.name===n)?.income||0),0);
- }
-
- // Pet follows player
- if(pet&&!vehicleMode){
-  const target=player.position.add(new B.Vector3(-1,0,1));
-  pet.position=B.Vector3.Lerp(pet.position,target,.05);
-  pet.position.y=.7+Math.sin(now*.004)*.15;
- }
-
- // Guards patrol
- guards.forEach((g,i)=>{
-  g.position.x=-9+i*9+Math.sin(now*.0007+i)*2;
  });
-
- // Tsunami
- if(tsunamiActive&&waveMesh){
-  waveTimer+=dt;
-  waveZ+=dt*9;
-  waveMesh.position.z=waveZ;
-  if(!vehicleMode&&distanceTo(0,61)>10&&player.position.z<waveZ+5){
-   say("The tsunami caught you! Back to your base.");
-   player.position.set(0,0,5);
-   coins=Math.max(0,coins-100);
-   tsunamiActive=false;waveMesh.dispose();waveMesh=null;
-  }
-  if(distanceTo(0,61)<10&&waveZ>40){
-   survived++;
-   coins+=1000;
-   say("🌟 You survived the tsunami! +1000 coins");
-   tsunamiActive=false;waveMesh.dispose();waveMesh=null;
-   saveGame();
-  }
-  if(waveZ>100){
-   tsunamiActive=false;waveMesh.dispose();waveMesh=null;
-  }
- }
-
- // Save automatically
- if(gameTime-lastSave>15){
-  lastSave=gameTime;saveGame();
- }
+ spawnTimer+=dt;
+ if(spawnTimer>5){spawnTimer=0;spawnShop()}
+ updateWave();
+ if(Date.now()-lastSave>10000){save();lastSave=Date.now()}
+ if(income>0)coins+=income*dt/60;
  updateHUD();
  scene.render();
-}
-engine.runRenderLoop(gameLoop);
+});
 window.addEventListener("resize",()=>engine.resize());
-
-say("Welcome! Explore the world and visit the conveyor shop.");
-updateHUD();
 </script>
 </body>
 </html>
